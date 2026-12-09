@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "npm run build && node scripts/make-float-start.mjs"
   publish = ".next"
 
 # Keep this marker with the story tail-editor release so Netlify receives a

@@ -166,6 +166,7 @@ function SplashScreen({ ready = false, onEnter }: { ready?: boolean; onEnter?: (
           <div className="phone-frame">
             <div className="phone-shell splash-phone-screen">
               <SplashAnimation />
+              {!ready && <a href="/float-start.html" style={{ position: "absolute", top: "56%", left: "12%", right: "12%", zIndex: 5, color: "#425884", textAlign: "center", font: "15px/1.6 system-ui" }}>启动慢？点此分段加载</a>}
               <button
                 type="button"
                 className={ready ? "splash-enter-button splash-enter-button-show" : "splash-enter-button"}

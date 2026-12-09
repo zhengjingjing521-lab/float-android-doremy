@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>启动 Float</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f0f2f9;color:#263047;font:16px/1.55 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}main{width:min(100%,25rem)}small{color:#536486;letter-spacing:.18em}h1{margin:.6rem 0;font-size:1.75rem}p{margin:.6rem 0 1.1rem}progress{width:100%;accent-color:#536997}button,a{font:inherit}button{border:0;border-radius:.6rem;padding:.6rem 1.3rem;color:white;background:#384c7e;cursor:pointer}a{color:#415781}footer{margin-top:1.5rem;font-size:.85rem;color:#53617a}</style></head>
+<body><main><small>FLOAT</small><h1>正在准备桌面</h1><p id="msg" role="status">首次打开会分段下载启动文件，中断后会自动重试。</p><progress id="bar" aria-label="启动文件下载进度"></progress><p><button hidden id="retry">重新尝试</button></p><footer>只缓存本站的程序文件。<a href="/">返回普通入口</a></footer><noscript>请在浏览器中启用 JavaScript。</noscript></main>
+<script>
+(function(){
+ const msg=document.getElementById("msg"),bar=document.getElementById("bar"),retry=document.getElementById("retry");
+ const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+ const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),n=>n.toString(16).padStart(2,"0")).join("");
+ const validPath=/^\/_next\/static\/(chunks|css)\/[A-Za-z0-9_./-]+\.(js|css)$/;
+ async function read(url,check,asJSON=false){
+   for(let n=0;n<4;n++){
+     const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+     try{
+       const r=await fetch(url,{cache:n||asJSON?"reload":"default",credentials:"omit",redirect:"error",signal:c.signal});
+       if(!r.ok)throw Error("下载失败");
+       if(asJSON)return await r.json();
+       const b=await r.arrayBuffer();if(await digest(b)!==check)throw Error("下载不完整");
+       return b;
+     }catch(e){if(n===3)throw Error("网络中断，启动文件还没下完。可以点下面的按钮继续。");}
+     finally{clearTimeout(t);}
+     await pause(350*(n+1));
+   }
+ }
+ async function activate(){
+   const sw=navigator.serviceWorker;
+   await sw.register("/sw.js",{scope:"/"});
+   const wait=async()=>{await sw.ready;for(let i=0;i<160;i++){if(sw.controller)return;await pause(180);}throw Error("浏览器暂未启用本站的离线缓存，请重新尝试。");};
+   let timer;try{await Promise.race([wait(),new Promise((_,bad)=>timer=setTimeout(()=>bad(Error("本站缓存启动超时，请重试。")),32000))]);}finally{clearTimeout(timer);}
+ }
+ async function run(){
+   retry.hidden=true;bar.removeAttribute("value");
+   msg.textContent="正在读取此版本的启动文件清单…";
+   try{
+     if(!navigator.serviceWorker||!window.caches||!window.DecompressionStream||!crypto.subtle)throw Error("当前浏览器不支持分段启动。请使用更新版 Chrome 或 Edge 打开本站。");
+     const m=await read("/float-boot/start.json",null,true);
+     if(m.format!==1||!/^ai-phone-pwa-v\d+-runtime$/.test(m.cache)||!m.parts.length||!m.files.length||!m.parts.every(h=>/^[a-f0-9]{64}$/.test(h))||!m.files.every(f=>validPath.test(f.url)&&!f.url.includes("..")&&Number.isSafeInteger(f.bytes)&&f.bytes>0&&/^[a-f0-9]{64}$/.test(f.sha)))throw Error("启动清单异常，请稍后重试。");
+     let total=0,at=0,done=0;const chunks=new Array(m.parts.length);
+     const update=()=>{bar.max=m.parts.length;bar.value=done;msg.textContent="已下载 "+done+" / "+m.parts.length+" 份启动文件。";};
+     update();
+     // Only the current attempt can start new downloads after a failure.
+     let stopped=false;
+     async function worker(){while(!stopped&&at<m.parts.length){const i=at++,h=m.parts[i];try{chunks[i]=await read("/float-boot/"+h+".bin",h);done++;update();}catch(e){stopped=true;throw e;}}}
+     const results=await Promise.allSettled(Array.from({length:3},worker)),failed=results.find(r=>r.status==="rejected");if(failed)throw failed.reason;
+     msg.textContent="下载完成，正在核对程序文件…";
+     const bytes=new Uint8Array(await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+     if(bytes.length!==m.files.reduce((n,f)=>n+f.bytes,0))throw Error("启动文件不完整，请重试。");
+     for(const f of m.files){if(await digest(bytes.subarray(total,total+f.bytes))!==f.sha)throw Error("启动文件校验失败，请重试。");total+=f.bytes;}
+     msg.textContent="正在保存已校验的文件并打开桌面…";await activate();
+     const cache=await caches.open(m.cache);let start=0;
+     for(const f of m.files){
+       const type=f.url.endsWith(".css")?"text/css":"application/javascript";
+       await cache.put(f.url,new Response(bytes.subarray(start,start+f.bytes),{headers:{"Content-Type":type+"; charset=utf-8"}}));start+=f.bytes;
+     }
+     location.replace("/");
+   }catch(e){msg.textContent=e.message||"暂时无法启动，请重新尝试。";retry.hidden=false;}
+ }
+ retry.onclick=run;run();
+})();
+</script></body></html>

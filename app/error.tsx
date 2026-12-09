@@ -55,6 +55,7 @@ export default function AppErrorBoundary({ error, reset }: Props) {
           {error.digest && <div style={{ marginTop: 6 }}>错误标识：{error.digest}</div>}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
+          {(error.name === "ChunkLoadError" || /Loading (CSS )?chunk/i.test(error.message)) && <a href="/float-start.html" style={{ padding: "10px 16px", color: "#384c7e", background: "#edf0fa" }}>分段加载并进入 Float</a>}
           <button onClick={reset} style={{ border: 0, background: "#76534d", color: "white", padding: "10px 16px", cursor: "pointer" }}>重试加载</button>
           <button onClick={() => void copyReport()} style={{ border: "1px solid #d7c5b4", background: "#fffdf9", color: "#604a40", padding: "10px 16px", cursor: "pointer" }}>{copied ? "已复制诊断信息" : "复制诊断信息"}</button>
           <button onClick={() => window.location.reload()} style={{ border: "1px solid #d7c5b4", background: "#fffdf9", color: "#604a40", padding: "10px 16px", cursor: "pointer" }}>刷新页面</button>
