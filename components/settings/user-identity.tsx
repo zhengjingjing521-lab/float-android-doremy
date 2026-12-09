@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useContext } from "react";
+import { createPortal } from "react-dom";
 import { Plus, User, Trash2, FileEdit, AlertCircle, Camera, Link, X, Check } from "lucide-react";
 import { SettingsContext } from "../phone-settings-app";
 import { loadUserIdentities, saveUserIdentities } from "@/lib/settings-storage";
@@ -63,6 +64,10 @@ function fileToDataUrl(file: File, maxSize = 400, quality = 0.8): Promise<string
 
 export function UserIdentitySettings() {
     const { setSubpageRightAction } = useContext(SettingsContext);
+    const [editorHost, setEditorHost] = useState<HTMLElement | null>(null);
+    const attachPanel = useCallback((panel: HTMLDivElement | null) => {
+        setEditorHost(panel?.closest<HTMLElement>(".page-shell") ?? null);
+    }, []);
     const [identities, setIdentitiesRaw] = useState<UserIdentity[]>([]);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [isNewIdentity, setIsNewIdentity] = useState(false);
@@ -126,7 +131,7 @@ export function UserIdentitySettings() {
     };
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6" ref={attachPanel}>
             <div className="flex items-center">
                 <h2 className="m-0 mx-2 ts-28 font-bold italic leading-none text-black">User Identity</h2>
             </div>
@@ -205,13 +210,13 @@ export function UserIdentitySettings() {
                 </div>
             )}
 
-            {editingId && (
-                <div className="modal-overlay modal-overlay-bottom">
-                    <div className="modal-sheet" data-ui="modal-sheet">
+            {editingId && editorHost && createPortal(
+                <div className="modal-overlay modal-overlay-bottom identity-editor-overlay">
+                    <div className="modal-sheet" data-ui="modal-sheet" role="dialog" aria-modal="true" aria-label={isNewIdentity ? "添加身份" : "编辑身份"}>
                         <div className="modal-header" data-ui="modal-header">
-                            <button onClick={() => { if (isNewIdentity && editingId) removeIdentity(editingId); setIsNewIdentity(false); setEditingId(null); }} className="modal-header-btn modal-header-btn-muted"><X size={18} /></button>
+                            <button onClick={() => { if (isNewIdentity && editingId) removeIdentity(editingId); setIsNewIdentity(false); setEditingId(null); }} type="button" aria-label="取消" className="modal-header-btn modal-header-btn-muted"><X size={18} /></button>
                             <span className="modal-header-title">{isNewIdentity ? "添加身份" : "编辑身份"}</span>
-                            <button onClick={() => { setIsNewIdentity(false); setEditingId(null); }} className="modal-header-btn modal-header-btn-action"><Check size={18} /></button>
+                            <button onClick={() => { setIsNewIdentity(false); setEditingId(null); }} type="button" aria-label="完成" className="modal-header-btn modal-header-btn-action"><Check size={18} /></button>
                         </div>
 
                         <div className="modal-body hide-scrollbar flex flex-col gap-4 pb-10" data-ui="modal-body">
@@ -340,7 +345,8 @@ export function UserIdentitySettings() {
                             })()}
                         </div>
                     </div>
-                </div>
+                </div>,
+                editorHost
             )}
 
             {confirmDeleteId && (

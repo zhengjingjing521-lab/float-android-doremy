@@ -32,6 +32,28 @@
   animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* This sheet lives directly in the settings page, outside its scrolling body.
+   The scaled phone owns its bounds, including when Android resizes for the IME. */
+.modal-overlay.identity-editor-overlay {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  box-sizing: border-box;
+  padding-top: var(--page-header-safe-top, 0px);
+}
+.identity-editor-overlay > .modal-sheet {
+  max-height: 94%;
+  overflow: hidden;
+  min-height: 0;
+}
+.identity-editor-overlay .modal-body {
+  min-height: 0;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px) / var(--compat-layout-scale, 1));
+}
+.identity-editor-overlay .modal-body > * { flex-shrink: 0; }
+
 .modal-dialog {
   width: 80%;
   max-width: 300px;
