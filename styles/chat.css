@@ -7386,20 +7386,19 @@
   animation: chat-stream-cursor-blink 1s steps(2, start) infinite;
 }
 
-/* The native inset is measured in viewport CSS pixels. The chat header
-   lives inside the scaled phone, so convert that inset to local units. */
-.phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-shell-native {
-  --page-header-safe-top: calc(
-    max(env(safe-area-inset-top, 0px), var(--android-shell-status-bar-height, var(--chat-list-native-fallback, 24px)))
-    / var(--compat-layout-scale, 1)
-  );
+/* The Android inset is measured in viewport CSS pixels. Each full-screen
+   workspace consumes it in the coordinates of the scaled phone. */
+.phone-shell-wrap[data-android-top-spacing="compact"] {
+  --float-app-top: calc(env(safe-area-inset-top, 0px) / var(--compat-layout-scale, 1));
 }
-
-
-/* The Android bridge reports the nominal status bar height even when hidden.
-   In compact mode reserve only the safe area of the WebView itself. */
-.phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-top-compact {
-  --page-header-safe-top: calc(env(safe-area-inset-top, 0px) / var(--compat-layout-scale, 1));
+.phone-shell-wrap[data-android-top-spacing="system"] {
+  --float-app-top: calc(max(env(safe-area-inset-top, 0px), var(--android-shell-status-bar-height, var(--float-native-top-fallback, 24px))) / var(--compat-layout-scale, 1));
+}
+.phone-shell-wrap[data-android-top-spacing][data-hide-top-bar="1"] .phone-shell:is([data-active-app="chat"], [data-active-app="settings"]) .phone-workspace.app-open .phone-app-pane,
+.phone-shell-wrap[data-android-top-spacing][data-hide-top-bar="1"] .chat-list-shell-native {
+  --safe-area-top: var(--float-app-top);
+  --phone-titlebar-safe-top: var(--float-app-top);
+  --page-header-safe-top: var(--float-app-top);
 }
 .chat-app .chat-list-top-toggle { display: none; }
 .phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-shell-native .chat-list-top-toggle {

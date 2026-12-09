@@ -13,6 +13,7 @@ import { startMomentsService, stopMomentsService } from "@/lib/moments-engine";
 import { bgTimerCleanup } from "@/lib/bg-timer";
 import { PhoneThemeApp } from "@/components/phone-theme-app";
 import { PhoneCharacterApp } from "@/components/phone-character-app";
+import { AndroidTopSpacing, useAndroidTopSpacingState } from "@/components/ui/android-top-spacing";
 import { PhoneSettingsApp } from "@/components/phone-settings-app";
 import { PhoneChatApp } from "@/components/chat/phone-chat-app";
 import { WalletApp } from "@/components/wallet-app";
@@ -1329,6 +1330,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   const handleMusicOverlayControllerChange = useCallback((controller: MusicOverlayController | null) => {
     musicOverlayControllerRef.current = controller;
   }, []);
+  const topSpacing = useAndroidTopSpacingState();
   useAndroidCaretKeyboardLift();
   useAndroidNativeKeyboardViewport();
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -4824,11 +4826,13 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
   }
 
   return (
-    <>
+    <AndroidTopSpacing.Provider value={topSpacing}>
       <section
         className="phone-shell-wrap"
+        data-android-top-spacing={topSpacing.nativeInset === null ? undefined : topSpacing.systemSpacing ? "system" : "compact"}
         style={{
           ...phoneThemeStyle,
+          "--float-native-top-fallback": topSpacing.nativeInset === null ? undefined : `${topSpacing.nativeInset}px`,
           "--status-bar-drop": `${draftTheme.statusBarDropPx ?? 0}px`
         } as React.CSSProperties}
         data-hide-top-bar={draftTheme.hideTopBar ? "1" : "0"}
@@ -5762,6 +5766,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
       <PerceptionBootstrap />
       {/* 微信云同步过程可视化：拉取/上传/运行包同步与失败都在这里冒 toast */}
       <WeixinSyncToast />
-    </>
+    </AndroidTopSpacing.Provider>
   );
 }
