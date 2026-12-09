@@ -6073,3 +6073,13 @@
   gap: 6px;
   padding: 0 10px 8px;
 }
+
+/* A fixed element with all four edges set fills its containing block. Using
+   viewport units here would scale the device dimensions a second time. */
+:where(.phone-shell-wrap) .modal-overlay {
+  width: auto;
+  height: auto;
+}
+:where(.phone-shell-wrap) .modal-overlay > .modal-dialog {
+  max-height: min(80vh, 90%);
+}

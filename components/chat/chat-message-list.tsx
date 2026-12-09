@@ -239,7 +239,7 @@ export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession
                                         }}
                                     >
                                         <SlidersHorizontal size={18} aria-hidden="true" />
-                                        <span>{systemSpacing ? "顶部间距：系统" : "顶部间距：紧凑"}<small className="block font-normal opacity-70">用于聊天和设置</small></span>
+                                        <span>{systemSpacing ? "顶部间距：系统" : "顶部间距：紧凑"}<small className="block font-normal opacity-70">用于聊天和通用顶栏</small></span>
                                     </button>
                                 )}
                                 <MenuOption

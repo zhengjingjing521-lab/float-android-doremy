@@ -4288,3 +4288,9 @@
   .diary-entry-filter-panel label { flex-basis: calc(50% - 6px); }
   .diary-entry-filter-panel > button { margin-left: auto; }
 }
+
+:where(.phone-shell-wrap) .diary-entry-detail-backdrop {
+  width: auto;
+  height: auto;
+  min-height: 0;
+}

@@ -29,7 +29,7 @@ export function PageShell({ title = "", onBack, leftAction, rightAction, childre
   }, [onBack]);
 
   return (
-    <div className={`page-shell ${className ?? ""}`}>
+    <div data-float-page-header="" className={`page-shell ${className ?? ""}`}>
       <header className={`page-header ${headerClassName ?? ""}`.trim()} style={headerStyle} data-ui="header">
         <div className="page-header-safe-area" />
         <div className="page-header-content">

@@ -7395,6 +7395,7 @@
   --float-app-top: calc(max(env(safe-area-inset-top, 0px), var(--android-shell-status-bar-height, var(--float-native-top-fallback, 24px))) / var(--compat-layout-scale, 1));
 }
 .phone-shell-wrap[data-android-top-spacing][data-hide-top-bar="1"] .phone-shell:is([data-active-app="chat"], [data-active-app="settings"]) .phone-workspace.app-open .phone-app-pane,
+.phone-shell-wrap[data-android-top-spacing][data-hide-top-bar="1"] .phone-workspace.app-open .phone-app-pane [data-float-page-header],
 .phone-shell-wrap[data-android-top-spacing][data-hide-top-bar="1"] .chat-list-shell-native {
   --safe-area-top: var(--float-app-top);
   --phone-titlebar-safe-top: var(--float-app-top);
