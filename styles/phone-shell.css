@@ -1511,3 +1511,21 @@
   .wg-my-space .wg-ms-name { margin: 2px 0 3px; }
   .wg-my-space .wg-ms-stat { padding: 3px; }
 }
+.icon-grid .icon-glyph-box > .icon-glyph {
+  max-width: 52%;
+  max-height: 52%;
+}
+.icon-grid .wg-ms-avatar .wg-upload-hint {
+  white-space: nowrap;
+  font-size: min(11px, 5cqh);
+}
+.icon-grid .widget-glass[data-widget-type="calendar"] { container-type: size; }
+@container (max-height: 132px) {
+  .wg-calendar { padding: 2px 4px; line-height: 1; }
+  .wg-calendar-header { margin: 0; line-height: 1; }
+  .wg-calendar-header-glass { display: block; width: fit-content; padding: 1px 4px; line-height: 1; font-size: min(10px, 10cqh); }
+  .wg-calendar-ym { font-size: inherit; }
+  .wg-calendar-grid { grid-auto-rows: minmax(0, 1fr); }
+  .wg-calendar-grid > span { font-size: min(9px, 9cqh); line-height: 1; }
+  .wg-calendar-eng { font-size: min(8px, 8cqh); line-height: 1; }
+}
