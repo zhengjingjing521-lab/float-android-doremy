@@ -1470,3 +1470,44 @@
     transform-origin: top left;
   }
 }
+
+/* Home pages have four columns and at least six rows. Some saved and
+   built-in pages extend further. Size tiles in their local grid coordinates. */
+.phone-swipe-layer .icon-grid {
+  container-type: size;
+  grid-template-rows: repeat(var(--home-rows, 6), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+.icon-grid .icon-item, .icon-grid .widget-wrap {
+  --home-step: calc((100cqh + var(--slot-gap-y)) / var(--home-rows, 6));
+  --home-symbol: max(1px, min(58px, var(--slot-size), calc(var(--home-step) - var(--slot-gap-y) - 5px - 1.15em)));
+  font-size: calc(12px * var(--app-text-scale, 1));
+  min-height: 0;
+}
+.icon-grid .icon-item .icon-glyph-box {
+  width: var(--home-symbol);
+  height: var(--home-symbol);
+  align-self: start;
+}
+.icon-grid .widget-wrap {
+  --slot-icon-height: var(--home-symbol);
+  --slot-icon-width: var(--home-symbol);
+  --slot-row-step: var(--home-step);
+  --slot-icon-offset-x: calc((var(--slot-size) - var(--home-symbol)) / 2);
+  align-self: stretch;
+  min-width: 0;
+}
+.icon-grid .widget-wrap > .widget-glass {
+  max-height: calc(100% - 5px - 1.15em);
+  min-height: 0;
+}
+@media (hover: none) and (min-aspect-ratio: 3/5) and (orientation: portrait) {
+  .phone-swipe-layer .icon-grid { padding-bottom: min(10px, var(--home-grid-bottom-trim)); }
+}
+.icon-grid .widget-glass[data-widget-type="mySpace"] { container-type: size; }
+@container (max-height: 280px) {
+  .wg-my-space { padding: clamp(5px, 4cqh, 14px) 14px; }
+  .wg-my-space .wg-ms-avatar { height: clamp(20px, 23cqh, 65px); width: clamp(20px, 23cqh, 65px); }
+  .wg-my-space .wg-ms-name { margin: 2px 0 3px; }
+  .wg-my-space .wg-ms-stat { padding: 3px; }
+}

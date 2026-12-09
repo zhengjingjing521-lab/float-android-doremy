@@ -947,8 +947,8 @@ function getGridGeometry(gridEl: HTMLElement): GridGeometry {
   const contentWidth = colWidths.length * colWidth + (colWidths.length - 1) * colGap;
   const originX = rect.left + (rect.width - contentWidth) / 2;
   const originY = rect.top + (parseFloat(computed.paddingTop) || 0) * k;
-  const totalRowGap = (GRID_ROWS - 1) * rowGap;
-  const rowHeight = (rect.height - padY - totalRowGap) / GRID_ROWS;
+  const actualRow = parseFloat(computed.gridTemplateRows);
+  const rowHeight = Number.isFinite(actualRow) ? actualRow * k : (rect.height - padY - (GRID_ROWS - 1) * rowGap) / GRID_ROWS;
   return { originX, originY, colStep: colWidth + colGap, rowStep: rowHeight + rowGap, colWidth, rowHeight };
 }
 
@@ -1458,9 +1458,6 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   }, []);
 
   const [themeAssets, setThemeAssets] = useState<Record<string, string>>(() => initialThemeAssets ?? {});
-  const [slotIconWidth, setSlotIconWidth] = useState<number | null>(null);
-  const [slotIconHeight, setSlotIconHeight] = useState<number | null>(null);
-  const [slotRowStep, setSlotRowStep] = useState<number | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const glassBusyTimerRef = useRef<number>(0);
   const iconGridRef = useRef<HTMLElement | null>(null);
@@ -3154,15 +3151,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     if (itemType === "widget" && page !== DOCK_PAGE_KEY) {
       const gridEl = gridRefs.current[page];
       if (gridEl) {
-        const cs = getComputedStyle(gridEl);
-        const colW = parseFloat(cs.gridTemplateColumns.split(/\s+/)[0] || "66");
-        const colGap = parseFloat(cs.columnGap) || 20;
-        const rowGap = parseFloat(cs.rowGap) || 0;
-        /* rect 高度是 border-box（含 padding），网格行轨道只占内容盒。 */
-        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-        const rowH = (gridEl.getBoundingClientRect().height - padY - (GRID_ROWS - 1) * rowGap) / GRID_ROWS;
-        grabCellCol = Math.floor((clientX - rect.left) / (colW + colGap));
-        grabCellRow = Math.floor((clientY - rect.top) / (rowH + rowGap));
+        const geom = getGridGeometry(gridEl);
+        grabCellCol = Math.floor((clientX - rect.left) / geom.colStep);
+        grabCellRow = Math.floor((clientY - rect.top) / geom.rowStep);
       }
     }
     editDragRef.current = {
@@ -4099,84 +4090,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     }
     return map;
   }, [activeIconSkins, layout, dock, themeAssets]);
-
-  useEffect(() => {
-    if (activeApp) {
-      return;
-    }
-
-    const grid = iconGridRef.current;
-    if (!grid) {
-      return;
-    }
-
-    let raf = 0;
-    const readGridMetrics = () => {
-      const gridEl = iconGridRef.current;
-      if (!gridEl) {
-        return;
-      }
-
-      const firstGlyph = gridEl.querySelector<HTMLElement>(".icon-glyph-box");
-      if (firstGlyph) {
-        const glyphRect = firstGlyph.getBoundingClientRect();
-        if (glyphRect.width > 0) {
-          const roundedIconWidth = Number(glyphRect.width.toFixed(2));
-          setSlotIconWidth((prev) =>
-            prev !== null && Math.abs(prev - roundedIconWidth) < 0.1 ? prev : roundedIconWidth
-          );
-        }
-        if (glyphRect.height > 0) {
-          const roundedIconHeight = Number(glyphRect.height.toFixed(2));
-          setSlotIconHeight((prev) =>
-            prev !== null && Math.abs(prev - roundedIconHeight) < 0.1 ? prev : roundedIconHeight
-          );
-        }
-      }
-
-      const computed = window.getComputedStyle(gridEl);
-      const rowGap = Number.parseFloat(computed.rowGap || "0");
-      /* rect 高度是 border-box（含 padding），网格行轨道只占内容盒；
-         padding-bottom（--home-grid-bottom-trim）不减掉会让 --slot-row-step
-         虚高 padding/6，跨行组件随之比图标行低。 */
-      const padY =
-        (Number.parseFloat(computed.paddingTop || "0") || 0) +
-        (Number.parseFloat(computed.paddingBottom || "0") || 0);
-      const gridHeight = gridEl.getBoundingClientRect().height - padY;
-      const rowHeight = (gridHeight - (GRID_ROWS - 1) * rowGap) / GRID_ROWS;
-      const nextRowStep = rowHeight + rowGap;
-      if (nextRowStep <= 0) {
-        return;
-      }
-      const roundedRowStep = Number(nextRowStep.toFixed(2));
-      setSlotRowStep((prev) =>
-        prev !== null && Math.abs(prev - roundedRowStep) < 0.1 ? prev : roundedRowStep
-      );
-    };
-
-    raf = window.requestAnimationFrame(readGridMetrics);
-
-    const onResize = () => {
-      window.cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(readGridMetrics);
-    };
-    window.addEventListener("resize", onResize);
-
-    const observer =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => {
-          window.cancelAnimationFrame(raf);
-          raf = window.requestAnimationFrame(readGridMetrics);
-        })
-        : null;
-    observer?.observe(grid);
-
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-      observer?.disconnect();
-    };
-  }, [activeApp, currentPage, currentPageIndex, currentIcons.length, currentPageWidgets.length]);
 
   const getSwipePageWidth = useCallback(() => {
     return swipeLayerRef.current?.getBoundingClientRect().width || shellRef.current?.getBoundingClientRect().width || 390;
@@ -5292,15 +5205,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                             }}
                             className={`icon-grid icon-grid-explicit icon-grid-${pageKey}`}
                             aria-label={pageIndex === 0 ? TEXT.ariaDesktopIcons : undefined}
-                            style={
-                              slotIconWidth || slotIconHeight || slotRowStep
-                                ? ({
-                                  ...(slotIconWidth ? { "--slot-icon-width": `${slotIconWidth}px` } : {}),
-                                  ...(slotIconHeight ? { "--slot-icon-height": `${slotIconHeight}px` } : {}),
-                                  ...(slotRowStep ? { "--slot-row-step": `${slotRowStep}px` } : {})
-                                } as CSSProperties)
-                                : undefined
-                            }
+                            style={{ "--home-rows": Math.max(GRID_ROWS,
+                              ...pageIcons.map((icon) => icon.row),
+                              ...pageWidgets.map((w) => w.row + WIDGET_SIZE_CELLS[w.size][0] - 1),
+                            ) } as CSSProperties}
                           >
                             {/* Render widgets for this page */}
                             {pageWidgets.map((widget) => {
