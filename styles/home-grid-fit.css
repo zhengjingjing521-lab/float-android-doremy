@@ -56,3 +56,23 @@
   .phone-workspace .wg-calendar-grid > span { font-size: min(9px, 9cqh); line-height: 1; }
   .phone-workspace .wg-calendar-eng { font-size: min(8px, 8cqh); line-height: 1; }
 }
+
+/* Keep both lines of the desktop clock within its own two-row card. */
+.phone-workspace .icon-grid .widget-glass[data-widget-type="largeTime"] {
+  container-type: size;
+}
+.phone-workspace .icon-grid .wg-large-time {
+  gap: min(5px, 4cqh);
+}
+.phone-workspace .icon-grid .wg-lt-date {
+  flex: none;
+  font-size: min(calc(16px * var(--app-text-scale, 1)), 13cqh, 5cqw);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.phone-workspace .icon-grid .wg-lt-time {
+  flex: none;
+  font-size: min(calc(96px * var(--app-text-scale, 1)), 48cqh, 27cqw);
+  line-height: 1.33;
+  white-space: nowrap;
+}
