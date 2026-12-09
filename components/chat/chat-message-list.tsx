@@ -88,8 +88,11 @@ type ChatMessageListProps = {
     onSelectMascot: () => void;
 };
 
+const TOP_SPACING_KEY = "float.chatList.topSpacing.v1";
+
 export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession, onSelectSession, onSelectMascot }: ChatMessageListProps) {
     const [sessions, setSessions] = useState<ChatSession[]>([]);
+    const [systemSpacing, setSystemSpacing] = useState(false);
     const [nativeInset, setNativeInset] = useState<number | null>(null);
     useEffect(() => {
         if (!isShellEnvironment()) return;
@@ -101,6 +104,7 @@ export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession
             const px = Number(shell?.getStatusBarHeightPx?.());
             if (Number.isFinite(px) && px > 0) fallback = px;
         } catch { /* Older shells may only expose the injected CSS variable. */ }
+        try { setSystemSpacing(window.localStorage.getItem(TOP_SPACING_KEY) === "system"); } catch { /* Storage is optional. */ }
         setNativeInset(fallback);
     }, []);
     const [listFilter, setListFilter] = useState("");
@@ -203,7 +207,7 @@ export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession
     return (
         <div className="relative flex-1 h-full" style={nativeInset === null ? undefined : { "--chat-list-native-fallback": `${nativeInset}px` } as React.CSSProperties}>
             <PageShell
-                className={nativeInset === null ? undefined : "chat-list-shell-native"}
+                className={nativeInset === null ? undefined : systemSpacing ? "chat-list-shell-native" : "chat-list-shell-native chat-list-top-compact"}
                 leftAction={
                     <div className="flex items-center min-w-max">
                         <button className="page-back-btn shrink-0 mr-2" type="button" onClick={onCloseApp} aria-label="返回">
@@ -240,6 +244,24 @@ export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession
                         {/* Dropout '+' Menu */}
                         {showPlusMenu && (
                             <div className="g-dropdown absolute top-[40px] right-0 py-2 px-0 w-[140px] z-[100]">
+                                {nativeInset !== null && (
+                                    <button
+                                        type="button" className="chat-list-top-toggle menu-option-border items-center gap-3 px-4 py-3 ts-14 text-[var(--c-text)]"
+                                        aria-pressed={!systemSpacing}
+                                        onClick={() => {
+                                            const next = !systemSpacing;
+                                            setSystemSpacing(next);
+                                            try {
+                                                if (next) window.localStorage.setItem(TOP_SPACING_KEY, "system");
+                                                else window.localStorage.removeItem(TOP_SPACING_KEY);
+                                            } catch { /* Keep this choice for the open screen. */ }
+                                            setShowPlusMenu(false);
+                                        }}
+                                    >
+                                        <SlidersHorizontal size={18} aria-hidden="true" />
+                                        {systemSpacing ? "顶部间距：系统" : "顶部间距：紧凑"}
+                                    </button>
+                                )}
                                 <MenuOption
                                     icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>}
                                     label="发起聊天"

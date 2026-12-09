@@ -7394,3 +7394,19 @@
     / var(--compat-layout-scale, 1)
   );
 }
+
+
+/* The Android bridge reports the nominal status bar height even when hidden.
+   In compact mode reserve only the safe area of the WebView itself. */
+.phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-top-compact {
+  --page-header-safe-top: calc(env(safe-area-inset-top, 0px) / var(--compat-layout-scale, 1));
+}
+.chat-app .chat-list-top-toggle { display: none; }
+.phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-shell-native .chat-list-top-toggle {
+  display: flex;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}

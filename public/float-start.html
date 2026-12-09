@@ -51,9 +51,18 @@
        const type=f.url.endsWith(".css")?"text/css":"application/javascript";
        await cache.put(f.url,new Response(bytes.subarray(start,start+f.bytes),{headers:{"Content-Type":type+"; charset=utf-8"}}));start+=f.bytes;
      }
-     location.replace("/");
+     location.replace(chatTopUpdate ? "/?float-chat-top=2" : "/");
    }catch(e){msg.textContent=e.message||"暂时无法启动，请重新尝试。";retry.hidden=false;}
  }
- retry.onclick=run;run();
+ const chatTopUpdate = new URLSearchParams(location.search).get("chat-top") === "2";
+ if (chatTopUpdate && !navigator.userAgent.includes("FloatShell/")) {
+   document.querySelector("h1").textContent="更新 Float 聊天页";
+   msg.textContent="请用安装 Float 的安卓手机打开。在应用里载入新版后，进「聊天」点右上角加号，可查看顶部间距。";
+   bar.hidden=true;
+   const open=document.createElement("a");
+   open.textContent="在 Float APK 中载入新版";
+   open.href="floatshell://open?url="+encodeURIComponent(new URL("/float-start.html?chat-top=2",location.origin).href);
+   bar.after(open);
+ } else { retry.onclick=run;run(); }
 })();
 </script></body></html>
