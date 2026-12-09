@@ -6083,3 +6083,25 @@
 :where(.phone-shell-wrap) .modal-overlay > .modal-dialog {
   max-height: min(80vh, 90%);
 }
+
+/* The collapsed hosting badge occupies the bottom 64 viewport pixels.
+   Leave an 8px gap, converted to the phone's local scale. Only the app's
+   controls move; the host-provided badge and its interaction are untouched. */
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-shell-wrap {
+  --float-host-control-clearance: calc(72px / var(--compat-layout-scale, 1));
+}
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-app-pane .modal-overlay-bottom:not(.identity-editor-overlay) > .modal-sheet > .modal-body {
+  padding-bottom: max(40px, var(--float-host-control-clearance), env(safe-area-inset-bottom, 0px));
+}
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-app-pane .calendar-fab-stack {
+  bottom: max(calc(18px + env(safe-area-inset-bottom, 0px)), var(--float-host-control-clearance));
+}
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-shell[data-active-app="chat"] .phone-app-pane .chat-app {
+  --chat-tabbar-safe-bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--float-host-control-clearance) - 8px));
+}
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-app-pane .chat-app:not([data-room-active]) .chat-main-content .page-shell:not(.absolute) > .page-body {
+  padding-bottom: max(120px, calc(var(--chat-tabbar-height) + 12px));
+}
+:root:has(iframe#nl-badge-frame[data-nl-ready="1"]) .phone-app-pane .chat-room-wrapper > .chat-input-bar {
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--float-host-control-clearance));
+}
