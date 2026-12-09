@@ -11,6 +11,7 @@ import { PENDING_REPLY_PREFIX } from "@/lib/friend-request-engine";
 import { clearRequestsForCharacter, dispatchFriendRequestUpdated } from "@/lib/friend-request-storage";
 import { UserProfilePanel } from "./user-profile-panel";
 import { PageShell } from "@/components/ui/page-shell";
+import { isShellEnvironment } from "@/lib/shell-detect";
 import { GroupCreateModal } from "./group-create-modal";
 import { Toggle } from "@/components/ui/form";
 import { formatChatUiTime } from "@/lib/chat-time";
@@ -89,6 +90,19 @@ type ChatMessageListProps = {
 
 export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession, onSelectSession, onSelectMascot }: ChatMessageListProps) {
     const [sessions, setSessions] = useState<ChatSession[]>([]);
+    const [nativeInset, setNativeInset] = useState<number | null>(null);
+    useEffect(() => {
+        if (!isShellEnvironment()) return;
+        // Android sends inset updates as a CSS variable. Its read-only getter
+        // also covers cold starts where the first notification preceded navigation.
+        let fallback = 24;
+        try {
+            const shell = (window as unknown as { AndroidShell?: { getStatusBarHeightPx?: () => number } }).AndroidShell;
+            const px = Number(shell?.getStatusBarHeightPx?.());
+            if (Number.isFinite(px) && px > 0) fallback = px;
+        } catch { /* Older shells may only expose the injected CSS variable. */ }
+        setNativeInset(fallback);
+    }, []);
     const [listFilter, setListFilter] = useState("");
     const [listTab, setListTab] = useState<"all" | "private" | "group">("all");
     const [showPlusMenu, setShowPlusMenu] = useState(false);
@@ -187,8 +201,9 @@ export function ChatMessageList({ onCloseApp, onOpenHistorySearch, activeSession
     };
 
     return (
-        <div className="relative flex-1 h-full">
+        <div className="relative flex-1 h-full" style={nativeInset === null ? undefined : { "--chat-list-native-fallback": `${nativeInset}px` } as React.CSSProperties}>
             <PageShell
+                className={nativeInset === null ? undefined : "chat-list-shell-native"}
                 leftAction={
                     <div className="flex items-center min-w-max">
                         <button className="page-back-btn shrink-0 mr-2" type="button" onClick={onCloseApp} aria-label="返回">

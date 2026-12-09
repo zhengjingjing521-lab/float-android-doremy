@@ -7385,3 +7385,12 @@
   background: currentColor;
   animation: chat-stream-cursor-blink 1s steps(2, start) infinite;
 }
+
+/* The native inset is measured in viewport CSS pixels. The chat header
+   lives inside the scaled phone, so convert that inset to local units. */
+.phone-shell-wrap[data-hide-top-bar="1"] .chat-app .chat-list-shell-native {
+  --page-header-safe-top: calc(
+    max(env(safe-area-inset-top, 0px), var(--android-shell-status-bar-height, var(--chat-list-native-fallback, 24px)))
+    / var(--compat-layout-scale, 1)
+  );
+}
